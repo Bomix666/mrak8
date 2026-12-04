@@ -4,9 +4,8 @@
 //
 // What hangs is decided by the catalogue, not by this file:
 //   - a product needs a front cut-out (admin → product → "Showroom rail")
-//   - with one or two such products the rail is their size run — one hanger
-//     per size, an EMPTY hanger where a size is sold out
-//   - with more, it is one hanger per product
+//   - one or two garments without hats keep their size run
+//   - a mixed rail or a larger assortment shows one hanger per product
 
 import { formatPrice, esc } from '../utils/format.js';
 
@@ -15,7 +14,7 @@ const SIZE_RUN_MAX_PRODUCTS = 2;
 
 function buildHangers(products) {
   const hung = products.filter((p) => p.cutoutFront);
-  if (hung.length > SIZE_RUN_MAX_PRODUCTS) {
+  if (hung.length > SIZE_RUN_MAX_PRODUCTS || hung.some((product) => product.category === 'hats')) {
     return hung.map((product) => ({
       product,
       size: null,
@@ -39,6 +38,10 @@ function stockLabel(qty) {
   return 'в наличии';
 }
 
+function hasGarment({ product, qty }) {
+  return product.category === 'hats' || qty > 0;
+}
+
 function face(image, cls, eager) {
   // The active garment is ~45vw wide at most; the rest are slivers.
   return `<img class="garment-face ${cls}" src="${esc(image.url)}" ${image.srcset ? `srcset="${esc(image.srcset)}"` : ''}
@@ -49,12 +52,13 @@ function face(image, cls, eager) {
 function hangerHtml(item, index) {
   const { product, size, qty } = item;
   const available = qty > 0;
+  const visible = hasGarment(item);
   const label = `${product.name}${size ? `, размер ${size}` : ''} — ${stockLabel(qty)}`;
   const ratio = product.cutoutFront.width && product.cutoutFront.height
     ? `${product.cutoutFront.width} / ${product.cutoutFront.height}`
     : '1 / 1';
 
-  const body = available
+  const body = visible
     ? `<span class="garment" style="aspect-ratio:${ratio}">
          ${face(product.cutoutFront, 'garment-front', index < 3)}
          ${product.cutoutBack ? face(product.cutoutBack, 'garment-back', false) : ''}
@@ -69,8 +73,8 @@ function hangerHtml(item, index) {
     ${body}`;
 
   return `
-    <li class="hanger ${available ? '' : 'is-out'}" data-hanger="${index}" style="--i:${index}">
-      ${available
+    <li class="hanger ${product.category === 'hats' ? 'hanger--hat' : ''} ${available ? '' : 'is-out'}" data-hanger="${index}" style="--i:${index}">
+      ${visible
         ? `<a class="hanger-body" href="${esc(item.href)}" aria-label="${esc(label)}">${inner}</a>`
         : `<span class="hanger-body" role="img" aria-label="${esc(label)}">${inner}</span>`}
     </li>`;
@@ -140,7 +144,7 @@ export function mountRail(root, products) {
       el.style.removeProperty('--tilt');
     });
     flipBtn?.setAttribute('aria-pressed', 'false');
-    if (flipBtn) flipBtn.disabled = !(items[index].qty > 0 && items[index].product.cutoutBack);
+    if (flipBtn) flipBtn.disabled = !(hasGarment(items[index]) && items[index].product.cutoutBack);
     // Light follows the active hanger (see .showroom::before).
     root.style.setProperty('--ax', `${((index + 0.5) / items.length) * 100}%`);
     renderCaption(items[index]);

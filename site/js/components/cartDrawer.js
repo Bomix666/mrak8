@@ -1,3 +1,4 @@
+import { STATIC_MODE } from '../config.js';
 import { getCart, setQty, removeFromCart, clearCart, subscribe } from '../state/cart.js';
 import { formatPrice, esc, pad } from '../utils/format.js';
 import { navigate } from '../router.js';
@@ -107,9 +108,9 @@ export function mountCartDrawer(root) {
         <span class="mono">Итого · предметов ${items.reduce((n, item) => n + item.qty, 0)}</span>
         <strong>${formatPrice(total)}</strong>
       </div>
-      <a class="btn btn--block" href="/checkout/" data-seal>Оформить протокол</a>
+      <a class="btn btn--block" href="/checkout/" data-seal>${STATIC_MODE ? 'Протестировать оплату' : 'Оформить заказ'}</a>
       <div class="cart-foot-row">
-        <span class="mono">Доставка — на следующем шаге</span>
+        <span class="mono">${STATIC_MODE ? 'Тест без списаний и доставки' : 'Доставка — на следующем шаге'}</span>
         <button class="cart-clear mono" data-clear>Очистить</button>
       </div>
     `;

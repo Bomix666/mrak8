@@ -1,11 +1,11 @@
 import { getCart, subscribe } from '../state/cart.js';
-import { openCart } from './cartDrawer.js';
+import { openCart } from './cartDrawer.js?v=cart-09';
 import { STATIC_URL } from '../config.js';
 
 const PRIMARY = [
-  ['/shop/', 'Shop'],
-  ['/journal/', 'Journal'],
-  ['/about/', 'About'],
+  ['/shop/', 'Каталог'],
+  ['/journal/', 'Журнал'],
+  ['/about/', 'Бренд'],
 ];
 
 const SECONDARY = [
@@ -27,14 +27,14 @@ export function mountHeader(root) {
 
       <div class="nav-side">
         <button class="nav-btn" data-cart-toggle aria-haspopup="dialog">
-          Cart <span class="cart-count" data-cart-count aria-live="polite">0</span>
+          Корзина <span class="cart-count" data-cart-count aria-live="polite">0</span>
         </button>
-        <button class="nav-btn menu-btn" data-menu-open aria-expanded="false" aria-controls="site-menu">Menu</button>
+        <button class="nav-btn menu-btn" data-menu-open aria-expanded="false" aria-controls="site-menu">Меню</button>
       </div>
     </header>
 
     <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Меню" data-menu>
-      <button class="nav-btn menu-close" data-menu-close>Close</button>
+      <button class="nav-btn menu-close" data-menu-close>Закрыть</button>
       <nav class="menu-primary" aria-label="Меню">
         ${PRIMARY.map(
           ([href, label], i) =>

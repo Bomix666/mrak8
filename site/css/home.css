@@ -1,23 +1,105 @@
-/* ===========================================================
-   Home — showroom rail and the scroll scenes
-   Scroll-linked scenes read --p (0 → 1), set by js/utils/scroll.js.
-=========================================================== */
+/* After hours: a photographic, dark storefront. */
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-5);margin-bottom:var(--s-7)}
+.section-head h2{font-size:var(--t-h2)}
+.night-selection,
+.night-editorial,
+.campaign-cut,
+.print-statement {
+  width: min(1320px, calc(100% - var(--edge) * 2));
+  margin: clamp(36px, 5vw, 72px) auto 0;
+}
 
-.section-head {
+.night-selection { scroll-margin-top: calc(var(--header-h) + 12px); }
+
+.night-section-head {
   display: flex;
-  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--s-5);
-  margin-bottom: var(--s-7);
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-.section-head h2 {
-  font-size: var(--t-h2);
+.night-section-head h2,
+.campaign-caption h2,
+.print-copy h2 {
+  font: 900 clamp(1.55rem, 3.2vw, 3.25rem)/.98 var(--font-display);
+  letter-spacing: -.025em;
 }
 
-/* ---------------------------------------------------------
-   1. SHOWROOM
---------------------------------------------------------- */
+.night-section-head .link { flex-shrink: 0; }
+.night-products { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.night-product { min-width: 0; }
+
+.night-product-image,
+.night-detail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(170px, 18vw, 238px);
+  overflow: hidden;
+}
+
+.night-product-image { padding: 18px 18px 30px; background: var(--product-sand); color: #14100e; }
+.night-product:nth-child(2) .night-product-image { background: var(--product-clay); }
+.night-product:nth-child(3) .night-product-image { background: var(--product-olive); color: #fff3df; }
+.night-product-image > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.night-product-image > .mono,
+.night-detail > .mono { position: absolute; inset: auto 12px 10px; display: flex; justify-content: space-between; gap: 6px; color: inherit; }
+.night-product-info { display: grid; gap: 3px; padding-top: 9px; }
+.night-product-info h3 { font: 600 0.94rem/1.25 var(--font-body); }
+.night-product-info > span { font-size: .84rem; color: #e2c7af; }
+.night-detail { color: #fff7eb; background: #2a1a14; }
+.night-detail > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.night-detail > .mono { inset: auto 0 0; padding: 10px 12px; background: #1a100ee8; }
+
+.campaign-cut,
+.print-statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+}
+.campaign-caption,
+.print-copy { display: grid; align-content: center; justify-items: start; gap: 14px; padding: clamp(18px, 3vw, 42px); }
+.campaign-caption { background: var(--panel-red); color: var(--panel-cream); }
+.campaign-caption .mono,
+.campaign-caption h2 span { color: var(--panel-cream); }
+.campaign-caption h2 span { margin-left: .14em; }
+.campaign-image { display: block; min-width: 0; }
+.campaign-image img { display: block; width: 100%; height: clamp(200px, 27vw, 320px); object-fit: cover; }
+
+.night-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.night-story > img { width: 100%; height: clamp(120px, 20vw, 235px); object-fit: cover; }
+.night-story > div { padding-top: 8px; }
+.night-story h3 { display: flex; justify-content: space-between; gap: 8px; font: 700 clamp(1rem, 2vw, 1.65rem)/1.15 var(--font-body); }
+.night-story h3 span { color: #ff664e; }
+
+.print-statement { margin-bottom: clamp(36px, 5vw, 72px); background: var(--panel-red); color: var(--panel-cream); }
+.print-copy .mono { color: #fff2df; }
+.print-note { font-size: .9rem; }
+.print-copy .btn { color: #fff2df; background: #19110e; border-color: #19110e; }
+.print-object { min-width: 0; display: grid; place-items: center; padding: 16px; }
+.print-object img { width: 100%; height: clamp(170px, 22vw, 285px); object-fit: contain; }
+
+#view-root:has(.showroom-night, .shop) ~ #footer-root .site-footer { padding-top: var(--s-6); }
+#view-root:has(.showroom-night, .shop) ~ #footer-root .footer-grid { padding-bottom: var(--s-4); }
+#view-root:has(.showroom-night, .shop) ~ #footer-root .footer-word {
+  display: block;
+  width: min(185px, 42vw);
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .section-head { gap: 16px; }
+  .night-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+  .night-product-image, .night-detail { height: clamp(126px, 35vw, 210px); }
+  .night-product-image { padding: 12px 10px 26px; }
+  .night-product-image > .mono { inset: auto 8px 8px; font-size: .63rem; }
+  .night-stories { gap: 10px; }
+  .campaign-cut, .print-statement { grid-template-columns: minmax(0, 1fr); }
+  .campaign-image img { height: clamp(150px, 48vw, 250px); }
+  .print-object img { height: clamp(160px, 48vw, 265px); }
+}
+.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ice)}
+
 .showroom {
   position: relative;
   min-height: 100svh;
@@ -270,6 +352,19 @@
   filter: none;
 }
 
+.hanger--hat .garment {
+  width: 56%;
+  margin-inline: auto;
+}
+
+.hanger--hat:not(.is-active) .garment-face {
+  filter: brightness(.84) saturate(.9) drop-shadow(0 0 1px rgb(238 234 229 / .25));
+}
+
+.hanger--hat.is-active .garment-face {
+  filter: drop-shadow(0 0 1px rgb(238 234 229 / .3));
+}
+
 .garment--empty {
   color: var(--steel);
 }
@@ -379,292 +474,6 @@
   mix-blend-mode: lighten;
 }
 
-/* ---------------------------------------------------------
-   2. STATEMENT — the print, at the size of the page
---------------------------------------------------------- */
-.statement {
-  --p: 0.5;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--s-4);
-  padding: var(--s-9) var(--edge);
-  overflow: clip;
-}
 
-.statement-kicker {
-  grid-column: 1 / -1;
-  margin-bottom: var(--s-4);
-}
-
-.statement-title {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: grid;
-  font-size: clamp(5.4rem, 25.5vw, 31rem);
-  line-height: 0.76;
-  color: var(--signal);
-  white-space: nowrap;
-}
-
-.statement-title span:first-child {
-  transform: translateX(calc((var(--p) - 0.5) * 12vw));
-}
-
-.statement-title span:last-child {
-  transform: translateX(calc((0.5 - var(--p)) * 7vw));
-}
-
-.statement-object {
-  grid-column: 6 / 13;
-  grid-row: 2;
-  z-index: 2;
-  align-self: center;
-  justify-self: center;
-  width: min(46vw, 780px);
-  transform: translateY(calc((0.5 - var(--p)) * 26vh)) rotate(calc((var(--p) - 0.5) * 16deg));
-  filter: drop-shadow(0 44px 46px rgba(0, 0, 0, 0.3));
-  will-change: transform;
-}
-
-.statement-object img {
-  width: 100%;
-}
-
-/* ---------------------------------------------------------
-   3. FILM — three vertical frames lock into a triptych
---------------------------------------------------------- */
-.film {
-  --p: 0;
-  position: relative;
-  height: 230vh;
-}
-
-.film-stage {
-  /* k: 0 → 1 over the first two thirds of the pin, then holds */
-  --k: min(1, calc(var(--p) * 1.5));
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  background: #000;
-}
-
-.film-panel {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  aspect-ratio: 9 / 16;
-  overflow: hidden;
-  background: #050505;
-  will-change: transform;
-}
-
-.film-panel video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.film-panel--c {
-  z-index: 2;
-  transform: translateX(-50%) scale(calc(0.66 + var(--k) * 0.34));
-}
-
-.film-panel--l {
-  transform: translateX(calc(-150% - 2px - (1 - var(--k)) * 46vw));
-  opacity: var(--k);
-}
-
-.film-panel--r {
-  transform: translateX(calc(50% + 2px + (1 - var(--k)) * 46vw));
-  opacity: var(--k);
-}
-
-/* Centred: on screens narrower than the triptych the outer frames are
-   cropped at the sides, and a corner label would be cropped with them. */
-.film-cam {
-  position: absolute;
-  top: calc(var(--header-h) + var(--s-2));
-  left: 50%;
-  transform: translateX(-50%);
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-.film-stage::after {
-  content: '';
-  position: absolute;
-  inset: 40% 0 0 0;
-  z-index: 3;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
-  pointer-events: none;
-}
-
-.film-hud {
-  position: absolute;
-  top: calc(var(--header-h) + var(--s-2));
-  right: var(--edge);
-  z-index: 4;
-  display: flex;
-  gap: 1.4em;
-  color: var(--bone);
-}
-
-.film-rec::before {
-  content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 0.7em;
-  border-radius: 50%;
-  background: var(--signal);
-  animation: rec 1.2s steps(2, jump-none) infinite;
-}
-
-@keyframes rec {
-  to { opacity: 0.15; }
-}
-
-.film-title {
-  position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: var(--s-6);
-  z-index: 4;
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-  color: var(--bone);
-}
-
-.film-title .mono {
-  color: var(--bone);
-}
-
-.film-title h2 {
-  font-size: var(--t-h1);
-  transform: translateY(calc((1 - var(--k)) * 40px));
-}
-
-/* ---------------------------------------------------------
-   Narrow screens — recomposed, not shrunk
---------------------------------------------------------- */
-@media (max-width: 860px) {
-  .showroom-top {
-    grid-template-columns: 1fr auto;
-  }
-
-  .showroom-top > :first-child {
-    display: none;
-  }
-
-  /* One garment faces you; the rest of the run is a dense rack at the edges. */
-  .rail {
-    /* 80vw, not more: the edge-on neighbours must stay visible and tappable. */
-    --gw: min(80vw, 50svh);
-    --hook: clamp(52px, 11svh, 110px);
-  }
-
-  .rail-track {
-    padding: 0 var(--edge);
-  }
-
-  .hanger {
-    flex-grow: 0.42;
-  }
-
-  .hanger.is-active {
-    flex-grow: 5;
-  }
-
-  .rail-foot {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-
-  .rail-caption {
-    grid-column: 1 / -1;
-    min-height: 0;
-  }
-
-  .rail-aside {
-    justify-items: end;
-  }
-
-  .rail-hint {
-    display: none;
-  }
-
-  .statement {
-    padding-block: var(--s-8);
-  }
-
-  .statement-object {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    width: 82vw;
-    margin-top: -14vw;
-  }
-
-  
-
-  
-
-  /* No pin on phones: one full-bleed vertical film, nothing else to load. */
-  .film {
-    height: auto;
-  }
-
-  .film-stage {
-    --k: 1;
-    position: relative;
-  }
-
-  .film-panel--c {
-    left: 0;
-    width: 100%;
-    aspect-ratio: auto;
-    transform: none;
-  }
-
-  .film-panel--l,
-  .film-panel--r {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hanger-body {
-    animation: none !important;
-  }
-
-  /* Scroll-linked motion settles into its resting composition. */
-  .statement{
-    --p: 0.5 !important;
-  }
-
-  .film {
-    height: auto;
-  }
-
-  .film-stage {
-    --k: 1;
-    position: relative;
-  }
-}
-
-/* statement is just the print and the garment now */
-.statement-link {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  justify-self: start;
-  margin-top: var(--s-6);
-}
-
-@media (max-width: 860px) {
-  .statement-link {
-    grid-row: 4;
-  }
-}
+@media(max-width:860px){.rail-track{padding:0 var(--edge)}.hanger{flex-grow:.42}.hanger.is-active{flex-grow:5}.rail-foot{grid-template-columns:1fr auto;align-items:center}.rail-caption{grid-column:1/-1;min-height:0}.rail-aside{justify-items:end}}
+@media(prefers-reduced-motion:reduce){.hanger-body{animation:none!important}}

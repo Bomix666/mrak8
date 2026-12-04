@@ -13,20 +13,28 @@ export function priceHtml(product) {
   }`;
 }
 
-export function renderProductCard(product, { sizes = '(max-width: 720px) 100vw, 50vw', feature = false } = {}) {
-  const [front, back] = product.images;
+export function renderProductCard(product, {
+  catalogue = false,
+  sizes = catalogue ? '(max-width: 760px) 46vw, (max-width: 1440px) 24vw, 320px' : '(max-width: 720px) 100vw, 50vw',
+  feature = false,
+} = {}) {
+  const [firstView, secondView] = product.images;
+  const cutout = catalogue && product.cutoutFront;
+  const front = cutout || firstView;
+  const photoBack = product.category === 'hats' ? product.images.find((image) => image.angle === 'back') : secondView;
+  const back = cutout ? product.cutoutBack : photoBack;
   const pending = isDropPending(product);
   const soldOut = !pending && product.units <= 0;
 
   return `
-    <article class="product-card ${feature ? 'product-card--feature' : ''}" data-reveal>
+    <article class="product-card ${feature ? 'product-card--feature' : ''} ${cutout ? 'product-card--cutout' : ''}" data-reveal>
       <a class="product-card-media media" href="/product/${esc(product.slug)}/" aria-label="${esc(product.name)}">
-        ${front ? picture(front, { alt: front.alt, sizes, cls: 'product-card-img is-front' }) : noPhoto(product)}
+        ${front ? picture(front, { alt: front.alt || product.name, sizes, cls: 'product-card-img is-front' }) : noPhoto(product)}
         ${back ? picture(back, { alt: '', sizes, cls: 'product-card-img is-back' }) : ''}
         <span class="product-card-tags mono">
-          ${product.new ? '<span class="tag">New</span>' : ''}
+          ${product.new ? `<span class="tag">${catalogue ? 'Новинка' : 'New'}</span>` : ''}
           ${pending ? '<span class="tag tag--drop">Дроп скоро</span>' : ''}
-          ${soldOut ? '<span class="tag tag--out">Sold out</span>' : ''}
+          ${soldOut ? `<span class="tag tag--out">${catalogue ? 'Нет в наличии' : 'Sold out'}</span>` : ''}
         </span>
       </a>
       <div class="product-card-info">

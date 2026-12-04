@@ -3,6 +3,22 @@ import { renderProductGrid } from '../components/productGrid.js';
 import { mountReveal } from '../utils/scroll.js';
 import { esc, pad, plural } from '../utils/format.js';
 import { replaceUrl } from '../router.js';
+import { asset } from '../config.js';
+
+function hatsPreview() {
+  return `<section class="hats-preview" aria-labelledby="hats-title"><div class="hats-cover"><span class="mono">MRAK8 / Шапки</span><strong aria-hidden="true">FOUR<br>SEASONES</strong><span class="mono">Фотографии готовятся</span></div><div class="hats-info"><p class="mono">Новая коллекция / В подготовке</p><h2 id="hats-title">FOUR SEASONES</h2><p>Коллекция шапок MRAK8. Название пока рабочее.</p><p class="hats-note">Фотографии и модели появятся позже. Цены и дата старта пока не объявлены.</p><span class="hats-status">Скоро в каталоге</span></div></section>`;
+}
+
+function hatsCampaign() {
+  return `
+    <section class="hats-drop" aria-labelledby="hats-drop-title">
+      <div class="hats-drop-title">
+        <p class="mono">Коллекция шапок MRAK8</p>
+        <h2 id="hats-drop-title">FOUR<br>SEASONES</h2>
+      </div>
+      <img src="${asset('mrak8-hats-editorial-v2.webp')}" alt="Чёрная вязаная шапка MRAK8 на модели в бетонном подъезде" decoding="async" fetchpriority="high">
+    </section>`;
+}
 
 const SORTS = {
   new: { label: 'Сначала новые', compare: null }, // API order: newest first
@@ -15,15 +31,19 @@ export async function render(view, { query, onLeave }) {
   // so switching a filter is instant (see CATALOGUE_LIMIT in data/products.js).
   const [products, categories] = await Promise.all([getProducts(), getCategories()]);
 
-  // Only categories that actually have something on sale get a filter.
-  const stocked = categories.filter((c) => products.some((p) => p.category === c.slug));
+  const productCategories = new Set(products.map((product) => product.category));
+  const showHatsPreview = !productCategories.has('hats');
+  const stocked = categories.filter((category) => productCategories.has(category.slug));
+  if (!stocked.some((category) => category.slug === 'hats')) {
+    stocked.push({ slug: 'hats', name: 'Шапки' });
+  }
   let category = stocked.some((c) => c.slug === query.category) ? query.category : 'all';
   let sort = SORTS[query.sort] ? query.sort : 'new';
 
   view.innerHTML = `
-    <div data-theme="paper" class="shop">
+    <div data-theme="dark" class="shop">
       <header class="page-head page-top">
-        <h1 class="t-h1">Shop</h1>
+        <h1>Каталог</h1>
         <p class="mono" data-shop-count aria-live="polite"></p>
       </header>
 
@@ -54,8 +74,16 @@ export async function render(view, { query, onLeave }) {
     const shown = products.filter((p) => category === 'all' || p.category === category);
     if (SORTS[sort].compare) shown.sort(SORTS[sort].compare);
 
-    grid.innerHTML = renderProductGrid(shown, { empty: 'Каталог пока пуст. Новые вещи появятся здесь.' });
-    countEl.textContent = `${pad(shown.length)} ${plural(shown.length, ['позиция', 'позиции', 'позиций'])}`;
+    const previewOnly = category === 'hats' && showHatsPreview;
+    const showCampaign = category === 'hats' && !showHatsPreview;
+    const cards = renderProductGrid(shown, {
+      catalogue: true,
+      empty: 'Каталог пока пуст. Новые вещи появятся здесь.',
+    });
+    grid.innerHTML = previewOnly ? hatsPreview() : (showCampaign ? hatsCampaign() : '') + cards;
+    if (category === 'all' && showHatsPreview) grid.insertAdjacentHTML('beforeend', hatsPreview());
+    sortEl.closest('.sort').hidden = previewOnly;
+    countEl.textContent = previewOnly ? 'FOUR SEASONES / Скоро' : `${pad(shown.length)} ${plural(shown.length, ['позиция', 'позиции', 'позиций'])}`;
     view.querySelectorAll('[data-filter]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.filter === category));
     });
@@ -84,5 +112,5 @@ export async function render(view, { query, onLeave }) {
 
   paint();
 
-  return { title: 'SHOP — MRAK8', description: 'Каталог MRAK8: вещи в наличии, размеры и цены.' };
+  return { title: 'Каталог — MRAK8', description: 'Каталог MRAK8: вещи в наличии, размеры и цены.' };
 }

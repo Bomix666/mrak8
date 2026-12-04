@@ -480,3 +480,9 @@
     --p: 0.5 !important;
   }
 }
+/* Keep the full About headline and copy inside the content width. */
+.about-hero{grid-template-columns:minmax(0,1fr);min-width:0}
+.about-hero>*{min-width:0;max-width:100%}
+.about-title{font-size:clamp(36px,15vw,240px);line-height:.98;letter-spacing:-.025em}
+.about-hero .lede{width:min(100%,34ch);justify-self:end}
+@media(max-width:760px){.about-hero .lede{justify-self:start}.about-hero{padding-bottom:48px}}
