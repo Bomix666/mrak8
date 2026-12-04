@@ -1,0 +1,74 @@
+/* Light preview, enabled by the import in base.css. */
+:root {
+  background: #fff;
+  color-scheme: light;
+}
+
+:root :is(body, [data-theme]) {
+  --bg: #fff;
+  --fg: #171411;
+  --muted: #625852;
+  --line: #ded7d1;
+  --line-strong: #8d7e74;
+  --accent-text: #9e231c;
+  --tile: #faf8f5;
+  color-scheme: light;
+}
+
+:root .site-header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+:root .logo { background: transparent; padding-inline: 0; }
+:root :is(.logo img, .footer-word) { filter: brightness(0); }
+
+:root :is(.nav-main a, .nav-btn) {
+  color: var(--fg);
+  background: transparent;
+}
+
+:root :is(.nav-main a:hover, .nav-btn:hover, .nav-main a[aria-current='page']) {
+  color: var(--accent-text);
+  background: #f9f0ed;
+}
+
+:root .menu { background: var(--bg); color: var(--fg); }
+:root .site-footer { border-top: 1px solid var(--line); }
+
+:root .footer-word {
+  display: block;
+  width: min(185px, 42vw);
+  margin-inline: auto;
+}
+
+:root .showroom-word { color: #f2efec; }
+:root .showroom-rail::before {
+  background: radial-gradient(ellipse 42% 76% at var(--ax) 0%, #ddcbbd66, transparent 74%);
+}
+
+:root .hanger:not(.is-active) .garment-face {
+  filter: brightness(.92) saturate(.9);
+}
+
+:root .hanger.is-active .garment-face {
+  filter: drop-shadow(0 1px 2px #22190f26);
+}
+
+:root .hanger.is-active .garment--empty { color: var(--fg); }
+
+:root .night-selection .night-product .night-product-image,
+:root .shop .product-card-media {
+  background: #fff;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+:root .night-product-info > span,
+:root .shop .product-grid[data-count] .product-card-price { color: #38291f; }
+:root .shop .product-card-info .mono { color: var(--muted); }
+:root .shop .sort select option { background: #fff; color: var(--fg); }
+
+:root .entry-hero--bleed .entry-hero-media::after {
+  background: linear-gradient(transparent, var(--bg));
+}

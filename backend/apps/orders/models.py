@@ -25,7 +25,7 @@ PAID_STATUSES = {'PAID', 'PROCESSING', 'PACKED', 'SHIPPED', 'DELIVERED'}
 
 
 def generate_order_number():
-    return f'MRAK8-{secrets.token_hex(3).upper()}'
+    return f'MRAK8-{secrets.token_hex(7).upper()}'
 
 
 class Order(models.Model):

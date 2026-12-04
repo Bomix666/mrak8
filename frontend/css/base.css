@@ -1,3 +1,5 @@
+@import url('./light.css');
+
 /* ===========================================================
    MRAK8 — design system
    The palette is the garment: cream fabric, signal-red print,
@@ -19,6 +21,11 @@
   --mrak-red: #e0241b; /* CTA, stamps, REC. On black: large text and graphics only (4.2:1) */
   --mrak-grey: #8a8680; /* service text, rulers, grids (5.4:1 on black) */
   --mrak-white: #ffffff; /* only text on red */
+  --panel-red: #af241b;
+  --panel-cream: #fff2df;
+  --product-sand: #e6d9c4;
+  --product-clay: #bd593d;
+  --product-olive: #535840;
 
   --cream-70: rgb(241 236 225 / 0.7);
   --cream-40: rgb(241 236 225 / 0.4);

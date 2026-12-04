@@ -22,7 +22,8 @@ from django.test import Client, override_settings
 from apps.catalog.models import VISIBLE_STATUSES, Product
 from apps.journal.models import Entry
 
-PAGES = ['/', '/shop/', '/journal/', '/about/', '/shipping/', '/contact/', '/account/', '/checkout/']
+PAGES = ['/', '/shop/', '/journal/', '/about/', '/shipping/', '/contact/', '/account/', '/checkout/',
+         '/legal/', '/privacy/', '/test-terms/']
 
 
 class Command(BaseCommand):

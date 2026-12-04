@@ -1,7 +1,7 @@
 import { esc } from '../utils/format.js';
 
 const LOW_STOCK = 5;
-const LABEL = { OS: 'One size' };
+const LABEL = { OS: 'Единый размер' };
 
 /**
  * Size picker driven by real per-size inventory.

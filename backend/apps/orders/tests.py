@@ -6,6 +6,7 @@ Checkout integrity: the things a browser must never be able to decide.
 
 from decimal import Decimal
 
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -35,6 +36,7 @@ def checkout_payload(product, **overrides):
 @override_settings(DEBUG=True, PAYMENT_PROVIDER='manual_test')
 class CheckoutTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
         category = Category.objects.create(name='Zip Hoodie')
         self.product = Product.objects.create(
@@ -45,6 +47,19 @@ class CheckoutTests(TestCase):
 
     def stock(self, size='M'):
         return Inventory.objects.get(product=self.product, size=size).quantity
+
+    def test_hat_orders_use_one_size_and_the_configured_price(self):
+        category = Category.objects.create(name='Шапки', slug='hats', one_size=True)
+        hat = Product.objects.create(
+            name='Тестовая шапка', code='H.001', sku='HAT-01', category=category,
+            color='Чёрный', price=Decimal('1990.00'), status='active',
+        )
+        self.assertEqual(list(hat.inventory.values_list('size', flat=True)), ['OS'])
+        hat.inventory.update(quantity=1)
+        payload = checkout_payload(hat, items=[{'product_id': hat.id, 'size': 'OS', 'quantity': 1}])
+        response = self.client.post('/api/orders/', payload, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Order.objects.get().items.get().unit_price, Decimal('1990.00'))
 
     def test_price_comes_from_the_database_not_the_request(self):
         payload = checkout_payload(self.product)
@@ -66,6 +81,12 @@ class CheckoutTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('items', response.data)
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_duplicate_order_lines_are_rejected(self):
+        item = {'product_id': self.product.id, 'size': 'M', 'quantity': 2}
+        response = self.client.post('/api/orders/', checkout_payload(self.product, items=[item, item]), format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Order.objects.exists())
 
     def test_sold_out_size_draft_product_and_unknown_product_are_rejected(self):
         sold_out_size = checkout_payload(self.product)
@@ -129,8 +150,19 @@ class CheckoutTests(TestCase):
         number = response.data['order']['order_number']
 
         self.assertEqual(self.client.get(f'/api/orders/{number}/').status_code, 404)
-        self.assertEqual(self.client.get(f'/api/orders/{number}/', {'email': 'other@example.com'}).status_code, 404)
-        self.assertEqual(self.client.get(f'/api/orders/{number}/', {'email': 'BUYER@example.com'}).status_code, 200)
+        self.assertEqual(self.client.get(f'/api/orders/{number}/', {'email': 'buyer@example.com'}).status_code, 404)
+        self.assertEqual(self.client.post(f'/api/orders/{number}/', {'email': 'other@example.com'}, format='json').status_code, 404)
+        found = self.client.post(f'/api/orders/{number}/', {'email': 'BUYER@example.com'}, format='json')
+        self.assertEqual(found.status_code, 200)
+        self.assertIn('no-store', found['Cache-Control'])
+
+    def test_unavailable_payment_provider_does_not_create_orders(self):
+        for debug, provider in [(False, 'manual_test'), (True, 'yookassa'), (True, 'tbank')]:
+            with self.subTest(debug=debug, provider=provider), override_settings(DEBUG=debug, PAYMENT_PROVIDER=provider):
+                response = self.client.post('/api/orders/', checkout_payload(self.product), format='json')
+                self.assertEqual(response.status_code, 503)
+        self.assertFalse(Order.objects.exists())
+        self.assertFalse(Payment.objects.exists())
 
     def test_order_is_stamped_with_the_shop_currency(self):
         with override_settings(SHOP_CURRENCY='RUB'):

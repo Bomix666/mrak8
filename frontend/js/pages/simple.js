@@ -1,8 +1,8 @@
+import { draftShipping, storeContacts } from './storeTerms.js';
+import { STATIC_MODE } from '../config.js';
 import { navigate } from '../router.js';
+import { rememberOrderEmail } from '../services/orders.js';
 
-// Service pages. The shipping and contact terms are the store's existing
-// policy, carried over as written — change the wording here if the policy
-// changes.
 const CONTENT = {
   account: {
     label: 'Досье',
@@ -22,22 +22,22 @@ const CONTENT = {
     label: 'Покупателю',
     title: 'Доставка и возврат',
     description: 'Условия доставки и возврата заказов MRAK8.',
-    body: `<p>Заказы отправляются в течение 3–5 дней после закрытия дропа, из одной точки. Ускоренной отправки нет: заказы уходят в том порядке, в котором были оформлены.</p>
-           <p>После отправки трек-номер приходит на e-mail, указанный при оформлении. Статус заказа в любой момент можно проверить на странице <a href="/account/">«Мой заказ»</a>.</p>
-           <p>Продажа финальная: без рестока и обмена.</p>`,
+    body: draftShipping,
   },
   contact: {
     label: 'Связь',
     title: 'Контакты',
-    description: 'Связь с MRAK8 по вопросам заказов.',
-    body: `<p>По вопросам заказа пишите на <a href="mailto:intake@mrak8.com">intake@mrak8.com</a> — укажите номер заказа в теме письма.</p>
-           <p>Остальные письма читаем, но отвечаем не на все.</p>`,
+    description: 'Реквизиты продавца и контакты MRAK8.',
+    body: storeContacts,
   },
 };
 
 export function makeSimplePage(key) {
   return async function render(view) {
-    const data = CONTENT[key];
+    const testContent={
+      account:{...CONTENT.account,body:`<p>Реальных заказов в демонстрационной версии нет. Тест оплаты не создаёт заказ и не сохраняет результат после перезагрузки страницы.</p><a href="/checkout/">Перейти к тестовой оплате</a>`}
+    };
+    const data = STATIC_MODE ? testContent[key] || CONTENT[key] : CONTENT[key];
     view.innerHTML = `
       <section class="simple page-top" data-theme="paper">
         <p class="mono">${data.label}</p>
@@ -55,7 +55,8 @@ export function makeSimplePage(key) {
         view.querySelector('[data-lookup-error]').textContent = 'Введите номер заказа и корректный e-mail.';
         return;
       }
-      navigate(`/order/${encodeURIComponent(orderNumber)}/?email=${encodeURIComponent(email)}`);
+      rememberOrderEmail(orderNumber, email);
+      navigate(`/order/${encodeURIComponent(orderNumber)}/`);
     });
 
     return { title: `${data.title} — MRAK8`, description: data.description };

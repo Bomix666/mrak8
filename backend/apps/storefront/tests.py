@@ -21,7 +21,8 @@ class ShellTests(TestCase):
         Entry.objects.create(title='Draft', slug='draft', status='draft')
 
     def test_static_pages_render(self):
-        for path in ('/', '/shop/', '/shop', '/journal/', '/about/', '/checkout/', '/account/', '/order/MRAK8-ABC123/'):
+        for path in ('/', '/shop/', '/shop', '/journal/', '/about/', '/checkout/', '/account/',
+                     '/order/MRAK8-ABC123/', '/legal/', '/privacy/', '/test-terms/'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
 
     def test_product_page_carries_its_own_meta_and_structured_data(self):

@@ -1,6 +1,6 @@
 import { getProductBySlug, getRelatedProducts, isDropPending } from '../data/products.js';
 import { mountDropCountdown } from '../components/dropCountdown.js';
-import { BOT_URL } from '../config.js';
+import { BOT_URL, STATIC_MODE } from '../config.js';
 import { renderTape } from '../components/tape.js';
 import { slam, lift } from '../utils/fx.js';
 import { mountFitRuler } from '../components/fitRuler.js';
@@ -11,7 +11,7 @@ import { renderProductGrid } from '../components/productGrid.js';
 import { priceHtml } from '../components/productCard.js';
 import { renderJournalCard } from '../components/journalCard.js';
 import { addToCart } from '../state/cart.js';
-import { openCart } from '../components/cartDrawer.js';
+import { openCart } from '../components/cartDrawer.js?v=cart-09';
 import { mountReveal } from '../utils/scroll.js';
 import { mountVideos } from '../utils/media.js';
 import { esc } from '../utils/format.js';
@@ -47,6 +47,7 @@ export async function render(view, ctx) {
 
         <div class="product-buy">
           <p class="mono">${esc(product.code)} / ${esc(product.color)}</p>
+          ${STATIC_MODE ? '<p class="test-store-note">Тестовая витрина: можно проверить оплату без покупки и списаний.</p>' : ''}
           <h1 class="product-name">${esc(product.name)}</h1>
           <p class="product-price">${priceHtml(product)}</p>
           ${product.description ? `<p class="product-desc">${esc(product.description)}</p>` : ''}

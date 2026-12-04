@@ -34,11 +34,11 @@ if not SECRET_KEY:
     # refuses to run this way anywhere DEBUG is off (see check below).
     SECRET_KEY = 'insecure-dev-key-replace-me'
 
-DEBUG = env_bool('DJANGO_DEBUG', True)
+DEBUG = env_bool('DJANGO_DEBUG')
 
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
 
-if not DEBUG and SECRET_KEY == 'insecure-dev-key-replace-me':
+if not DEBUG and SECRET_KEY in {'insecure-dev-key-replace-me', 'change-me-to-a-random-50-char-string'}:
     raise RuntimeError(
         'DJANGO_SECRET_KEY must be set in the environment when DJANGO_DEBUG=False.'
     )
@@ -165,13 +165,13 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # CORS / CSRF — the frontend is a separate static app, so it is treated as a
 # cross-origin client. Only the origins listed in .env are trusted.
 # ---------------------------------------------------------------------------
-CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5500')
-CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5500')
+local_origins = 'http://localhost:5173,http://127.0.0.1:5500' if DEBUG else ''
+CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', local_origins)
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', local_origins)
 CORS_ALLOW_CREDENTIALS = True
 
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 
@@ -192,7 +192,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 24,
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.AnonRateThrottle'],
-    'DEFAULT_THROTTLE_RATES': {'anon': '120/minute'},
+    'DEFAULT_THROTTLE_RATES': {'anon': '120/minute', 'order_create': '10/minute', 'order_lookup': '12/minute'},
 }
 
 # ---------------------------------------------------------------------------

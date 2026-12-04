@@ -1,4 +1,5 @@
-import { getOrderStatus } from '../services/orders.js';
+import { getOrderStatus, rememberOrderEmail } from '../services/orders.js';
+import { replaceUrl } from '../router.js';
 import { ApiError } from '../services/apiClient.js';
 import { esc, formatDate } from '../utils/format.js';
 import { slam } from '../utils/fx.js';
@@ -27,9 +28,13 @@ function money(amount, currency) {
 }
 
 export async function render(view, { orderNumber, query }) {
+  if (Object.hasOwn(query, 'email')) {
+    if (query.email) rememberOrderEmail(orderNumber, query.email);
+    replaceUrl(`/order/${encodeURIComponent(orderNumber)}/`);
+  }
   let order;
   try {
-    order = await getOrderStatus(orderNumber, query.email || '');
+    order = await getOrderStatus(orderNumber);
   } catch (err) {
     if (!(err instanceof ApiError) || err.status !== 404) throw err; // router shows the retry screen
     view.innerHTML = `

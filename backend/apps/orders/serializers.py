@@ -49,9 +49,7 @@ class OrderCreateSerializer(serializers.Serializer):
     Validates and creates an order. Nothing about price or stock is taken
     on faith from the client:
       - product price is re-read from Product.current_price
-      - stock is checked (and locked) against Inventory inside a DB
-        transaction, so two simultaneous checkouts can't both succeed
-        for the last unit
+      - stock is checked against locked Inventory rows inside a DB transaction
       - stock is NOT decremented here — only once payment is confirmed
         (see apps.payments.services) — an order created here is a
         reservation of intent, not a guarantee of stock until paid
@@ -62,7 +60,7 @@ class OrderCreateSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=60)
     last_name = serializers.CharField(max_length=60)
     shipping = ShippingAddressSerializer()
-    items = CheckoutItemSerializer(many=True)
+    items = CheckoutItemSerializer(many=True, max_length=50)
     notes = serializers.CharField(required=False, allow_blank=True, max_length=500)
 
     def validate_phone(self, value):
@@ -71,6 +69,8 @@ class OrderCreateSerializer(serializers.Serializer):
     def validate_items(self, items):
         if not items:
             raise serializers.ValidationError('Корзина пуста.')
+        if len({(item['product_id'], item['size']) for item in items}) != len(items):
+            raise serializers.ValidationError('Объедините одинаковые товары и размеры в одну позицию.')
         return items
 
     def validate(self, attrs):
@@ -111,8 +111,7 @@ class OrderCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         resolved_items = validated_data['resolved_items']
 
-        # Lock the inventory rows involved for the duration of this
-        # transaction so a concurrent checkout can't oversell the last unit.
+        # Recheck against current quantities. This is not a stock reservation.
         product_ids = [i['product'].id for i in resolved_items]
         locked_inventory = {
             (row.product_id, row.size): row
@@ -154,6 +153,10 @@ class OrderCreateSerializer(serializers.Serializer):
         order.status = 'PAYMENT_PENDING'
         order.save(update_fields=['status'])
         return order
+
+
+class OrderLookupSerializer(serializers.Serializer):
+    email = serializers.EmailField()
 
 
 class OrderItemStatusSerializer(serializers.ModelSerializer):

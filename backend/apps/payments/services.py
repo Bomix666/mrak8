@@ -32,6 +32,7 @@ from django.db.models import F
 
 from apps.catalog.models import Inventory
 from apps.customers.notifications import send_payment_confirmed
+from apps.orders.models import Order
 
 from .models import Payment
 
@@ -40,6 +41,7 @@ logger = logging.getLogger('apps.payments')
 
 class PaymentProvider(ABC):
     name = 'base'
+    checkout_available = False
 
     @abstractmethod
     def create_payment(self, order) -> dict:
@@ -75,6 +77,10 @@ class ManualTestProvider(PaymentProvider):
     """
 
     name = 'manual_test'
+
+    @property
+    def checkout_available(self):
+        return settings.DEBUG
 
     def create_payment(self, order) -> dict:
         payment = Payment.objects.create(
@@ -169,7 +175,7 @@ class PaymentService:
         admin/manual verification confirms payment — never on the
         frontend's say-so, and never twice (guarded by the order's status).
         """
-        order = payment.order
+        order = Order.objects.select_for_update().get(pk=payment.order_id)
         if order.is_paid:
             logger.info('Payment for %s already applied — ignoring duplicate confirmation.', order.order_number)
             return payment
@@ -196,7 +202,7 @@ class PaymentService:
         order.status = 'PAID'
         order.save(update_fields=['status', 'notes'])
 
-        send_payment_confirmed(order)
+        transaction.on_commit(lambda: send_payment_confirmed(order))
         return payment
 
     @staticmethod

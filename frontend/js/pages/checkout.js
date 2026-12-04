@@ -1,5 +1,6 @@
+import { renderDemoCheckout } from './demoCheckout.js';
 import { getCart, clearCart, syncCart } from '../state/cart.js';
-import { createOrder } from '../services/orders.js';
+import { createOrder, rememberOrderEmail } from '../services/orders.js';
 import { confirmTestPayment } from '../services/payments.js';
 import { ApiError } from '../services/apiClient.js';
 import { navigate } from '../router.js';
@@ -62,24 +63,15 @@ function summary(cart) {
       </ul>
       <dl class="checkout-totals">
         <div><dt>Товары</dt><dd>${formatPrice(cart.total)}</dd></div>
-        <div><dt>Доставка</dt><dd>рассчитывается при отправке</dd></div>
-        <div class="checkout-total"><dt>Итого</dt><dd>${formatPrice(cart.total)}</dd></div>
+        <div><dt>Доставка до ПВЗ СДЭК</dt><dd>в тесте не рассчитывается</dd></div>
+        <div class="checkout-total"><dt>Итого без доставки</dt><dd>${formatPrice(cart.total)}</dd></div>
       </dl>
       <p class="mono">Цена и наличие проверяются сервером в момент оформления.</p>
     </aside>`;
 }
 
 export async function render(view) {
-  if (STATIC_MODE) {
-    view.innerHTML = `
-      <section class="state" data-theme="paper">
-        <p class="mono">Оформление заказа</p>
-        <h1>Это витрина</h1>
-        <p>Здесь можно посмотреть вещи и собрать корзину. Оформление заказа на этой версии сайта отключено.</p>
-        <a class="link" href="/shop/">В магазин</a>
-      </section>`;
-    return META;
-  }
+  if (STATIC_MODE) return renderDemoCheckout(view);
 
   await syncCart(); // show current prices and stock, not what a stale tab remembered
   const cart = getCart();
@@ -244,7 +236,8 @@ export async function render(view) {
 
 function renderPaymentStep(view, result, email) {
   const { order, payment } = result;
-  const statusPath = `/order/${encodeURIComponent(order.order_number)}/?email=${encodeURIComponent(email)}`;
+  rememberOrderEmail(order.order_number, email);
+  const statusPath = `/order/${encodeURIComponent(order.order_number)}/`;
 
   if (payment.payment_url) {
     // Real provider — send the shopper to the hosted payment page.

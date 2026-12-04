@@ -11,7 +11,7 @@ class MyOrdersView(APIView):
     GET /api/account/orders/
 
     Requires an authenticated session. Guest customers track orders
-    instead via GET /api/orders/<order_number>/?email=... (see orders app)
+    instead via POST /api/orders/<order_number>/ with an email in the body
     — nobody is forced to create an account to check out or to see their
     order status.
     """
